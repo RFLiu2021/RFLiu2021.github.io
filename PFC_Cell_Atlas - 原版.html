@@ -1,0 +1,673 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PFC Cell Atlas V9 | Experimental Figure Browser</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#18283b;font:14px system-ui,Arial,sans-serif}header{background:#142b43;color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between}header strong{font-size:24px;letter-spacing:-.6px}header small{display:block;color:#a9c1d5;margin-top:5px}header span{font-size:12px;color:#b8d3e5}main{max-width:1440px;margin:auto;padding:28px 4%}h1{font-size:32px;margin:8px 0}p{color:#617287;line-height:1.6} .eyebrow{font-size:11px;letter-spacing:2px;font-weight:700;color:#507b93}.species{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:25px 0}
+.species button{position:relative;display:grid;grid-template-columns:152px minmax(0,1fr) auto;align-items:center;text-align:left;gap:18px;background:linear-gradient(180deg,#ffffff,#f8fafc);border:1px solid #d4e0ea;border-radius:18px;padding:17px 18px;min-height:174px;cursor:pointer;color:#19334c;box-shadow:0 8px 24px rgba(19,48,73,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+.species button:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(19,48,73,.09);border-color:#b8cfdd}
+.species button.active{border:1.5px solid #2b7da0;background:linear-gradient(180deg,#f9fdff 0%,#eef7fb 100%);box-shadow:0 14px 30px rgba(30,94,125,.12)}
+.species-figure{width:152px;height:130px;position:relative;overflow:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#f3f7fa;border:1.5px dashed #b6cbd9;flex-shrink:0}
+.species-figure img{position:absolute;inset:0;width:100%;height:100%;display:none;object-fit:contain;padding:4px;background:#fff}
+.species-figure.has-image{border:1px solid #d7e4ec;background:#fff}
+.species-figure.has-image img{display:block}
+.species-figure.has-image .species-empty{display:none}
+.species-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#7a93a6;text-align:center;pointer-events:none}
+.species-plus{font-size:30px;font-weight:300;line-height:1;color:#82a6bb}
+.species-empty-label{font-size:11px;font-weight:750;letter-spacing:.9px;text-transform:uppercase}
+.species-empty-path{font-size:9.5px;color:#8a9dac;line-height:1.4}
+.species-copy{min-width:0}.species-copy .species-kicker{font-size:10px;letter-spacing:1.8px;font-weight:700;color:#6c879b;margin-bottom:6px}.species b{font-size:20px;display:block;line-height:1.1;margin-bottom:6px}.species small{display:block;color:#5f7486;font-size:13px;margin-bottom:10px}
+.species-meta{display:flex;gap:6px;flex-wrap:wrap}.species-meta span{font-size:10.5px;color:#587184;border:1px solid #d7e4ec;background:#f7fbfd;border-radius:999px;padding:4px 8px}
+.species-side{display:flex;flex-direction:column;align-items:flex-end;gap:13px;margin-left:6px}.tag{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#287b9d;font-weight:800;padding:7px 10px;border-radius:999px;border:1px solid #c8ddea;background:#f5fbfe}.species-arrow{font-size:20px;color:#7e98aa;line-height:1}.species button.active .tag{color:#1e6381;background:#e7f4fa;border-color:#b9d7e4}.species button.active .species-arrow{color:#2b7da0}
+.species button::after{content:'';position:absolute;inset:auto 18px 0 18px;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent 0%,rgba(43,125,160,.7) 28%,rgba(216,140,101,.75) 72%,transparent 100%);opacity:0;transition:opacity .18s ease}.species button.active::after{opacity:1}
+@media(min-width:851px) and (max-width:1160px){.species button{grid-template-columns:120px minmax(0,1fr);gap:11px;padding:12px;min-height:152px}.species-figure{width:120px;height:116px}.species-side{position:absolute;top:10px;right:12px}.species-copy{padding-right:0}.species-meta{display:none}.species-side .tag{font-size:9px;padding:5px 6px}.species-side .species-arrow{display:none}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}.stat,.panel{background:white;border:1px solid #dce4ed;border-radius:12px}.stat{padding:16px}.stat b{display:block;font-size:26px;margin-top:6px}.muted{color:#748598;font-size:12px}.layout{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}.panel{padding:22px;min-width:0}.panel.full{grid-column:1/-1}.panel h2{font-size:19px;margin:6px 0}.panel p{font-size:13px;margin:5px 0 16px}.plot{width:100%;display:block;min-height:230px}.legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}button,select{font:inherit} .legend button,.controls button,select{background:#fff;border:1px solid #d8e1e9;border-radius:6px;padding:7px 10px;color:#344b60;cursor:pointer}.legend button.off{opacity:.35}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.controls button.active{background:#193d56;color:white}.metrics{display:flex;gap:24px;border-top:1px solid #e8edf2;padding-top:12px}.metrics b{display:block;font-size:18px}.network{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center}.info{background:#f5f8fb;padding:18px;border-radius:8px;min-height:140px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e9ef}th{color:#718194}footer{padding:24px 4%;text-align:center;color:#718194;font-size:12px}.notice{font-size:12px;color:#886323;background:#fff8e9;border:1px solid #efdfb7;padding:10px 14px;border-radius:7px}.tooltip{position:fixed;pointer-events:none;background:#152a3f;color:white;padding:8px;border-radius:5px;display:none;font-size:12px;z-index:10} @media(max-width:850px){.layout,.network{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.species{grid-template-columns:1fr}.species button{grid-template-columns:116px minmax(0,1fr);padding:13px;gap:12px;min-height:140px}.species-figure{width:116px;height:106px}.species-side{position:absolute;right:12px;top:12px;display:flex;margin:0}.species-side .species-arrow{display:none}.species-meta{display:none}.species b{font-size:17px}.species-copy{padding-right:50px}header span{display:none}}@media(max-width:390px){.species-side .tag{display:none}.species-copy{padding-right:0}} .panel{position:relative}.open-detail,.back{border:1px solid #cbdce8;background:#edf6fb;color:#245b79;border-radius:7px;padding:8px 12px;cursor:pointer;font-weight:600}.open-detail{float:right;margin-left:10px}.detail-mode .layout{grid-template-columns:1fr}.detail-mode .panel:not(.selected){display:none}.detail-mode .selected{grid-column:1/-1}.detail-mode .selected .plot{max-height:620px}.detail-mode #stats,.detail-mode #intro{display:none}.detail-only{display:none}.detail-mode .detail-only{display:block}.detail-mode .open-detail{display:none}.detail-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:15px 0}.detail-toolbar label{display:grid;gap:5px;color:#617287;font-size:12px}.detail-toolbar select{min-width:140px}.detail-mode #patch{max-height:none;height:auto;overflow:visible}.detail-mode #umap{max-height:580px}.detail-mode .network{grid-template-columns:1.3fr 1fr}.type-focus.active{background:#193d56;color:white}.panel h2{cursor:pointer}.panel h2:hover{color:#287b9d}@media(max-width:850px){.detail-mode .network{grid-template-columns:1fr}}.image-slot{min-height:260px;border:1px dashed #c9d7e2;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:#fafcfe;text-align:center}.image-slot img{max-width:100%;max-height:760px;object-fit:contain;cursor:zoom-in}.image-slot .path{overflow-wrap:anywhere;color:#718194;font-size:12px}.image-slot button{cursor:pointer}.detail-mode .image-slot{min-height:420px}
+/* V12 fix: patch figure and captions stay inside an auto-sizing frame. */
+#patch.image-slot{width:100%;max-width:100%;min-width:0;height:auto;max-height:none;box-sizing:border-box;overflow:visible;}
+#patch .patch-picture{display:block;width:auto;max-width:100%;height:auto;max-height:none;object-fit:contain;flex:0 1 auto;}
+#patch .patch-figure-caption{display:block;width:100%;max-width:100%;flex:none;line-height:1.5;overflow-wrap:anywhere;text-align:center;}
+#patch .patch-open{flex:none;align-self:center;}
+/* V9: embedded PDF reports (date -> slice) */
+#net.image-slot.has-pdf{display:block;background:#fff;border:1px solid #dce6ed;padding:16px;min-height:0}
+.pdf-report{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pdf-report-head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pdf-report-title{font-size:15px;font-weight:750;color:#213c54;overflow-wrap:anywhere}
+.pdf-report-meta{font-size:12px;color:#677d90}
+.pdf-report-frame{display:block;border:1px solid #dce5ed;border-radius:7px;background:#f7fafc;width:100%;height:min(76vh,940px);min-height:520px}
+.pdf-report-link{display:inline-flex;align-items:center;border:1px solid #bdcedc;border-radius:7px;padding:9px 13px;background:#edf7fb;color:#235d7e;text-decoration:none;font-weight:650;font-size:12px;white-space:nowrap}
+.pdf-report-link:hover{background:#e0eff8}
+@media(max-width:700px){.pdf-report-frame{min-height:450px;height:65vh}}
+/* In a module detail view, show only the selected species. */
+.detail-mode .species{grid-template-columns:minmax(0,650px);justify-content:start}
+.detail-mode .species button:not(.active){display:none}
+@media(max-width:850px){.detail-mode .species{grid-template-columns:minmax(0,1fr)}}
+
+/* V7 - experimental patch image library */
+.patch-browser-toolbar{display:grid;grid-template-columns:minmax(210px,1fr) minmax(240px,1.5fr) auto;align-items:end;gap:14px;margin:16px 0 10px}
+.patch-browser-toolbar label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:#56748b}
+.patch-browser-toolbar select{width:100%;min-height:40px;font-size:13px}
+.patch-browser-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:end;justify-content:flex-end}
+.patch-browser-actions button{white-space:nowrap;border:1px solid #c6d9e7;border-radius:8px;padding:10px 12px;background:#eef7fb;color:#235c7d;cursor:pointer;font-weight:650}
+.patch-browser-actions button:hover{background:#e1f0f8}
+.patch-status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#4e687c;font-size:12px;border:1px solid #dce8f0;border-radius:8px;background:#f5f9fc;padding:11px 13px;margin:4px 0 14px;overflow-wrap:anywhere}
+.patch-status.warning{background:#fffaf0;border-color:#eedbb0;color:#86632b}
+.patch-status.good{background:#f2f8f5;border-color:#cde1d7;color:#356b52}
+.patch-status strong{font-weight:800}
+.patch-picture{width:100%;max-height:760px;object-fit:contain;cursor:zoom-in}
+.patch-figure-caption{font-size:12px;color:#6b8397;max-width:100%;overflow-wrap:anywhere}
+.patch-open{background:#eff6fa;color:#275d7a;border:1px solid #c9dce8;border-radius:7px;padding:7px 11px;cursor:pointer;font-size:12px}
+@media(max-width:1050px){.patch-browser-toolbar{grid-template-columns:1fr 1fr}.patch-browser-actions{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:600px){.patch-browser-toolbar{grid-template-columns:1fr}.patch-browser-actions{grid-column:auto}}
+/* V8 - Multi-patch: two-level folder / slice browser */
+.multi-gallery{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.multi-gallery figure{margin:0;border:1px solid #dce6ed;border-radius:11px;background:white;padding:12px;min-width:0}
+.multi-gallery img{display:block;width:100%;height:auto;max-height:700px;object-fit:contain;cursor:zoom-in;border-radius:5px}
+.multi-gallery figcaption{font-size:12px;color:#667b8d;margin-top:10px;overflow-wrap:anywhere}
+.multi-gallery .patch-open{display:inline-block;margin-top:8px}
+.multi-empty{text-align:center;line-height:1.8;color:#688096;max-width:750px;overflow-wrap:anywhere}
+#net.image-slot.has-gallery{display:block;min-height:0;background:#f8fbfd}
+
+/* V10 - Single-cell RNA-seq: PNG figure selector, no synthetic UMAP */
+.seq-browser-toolbar{grid-template-columns:minmax(250px,1fr) auto}
+#seqImage{width:100%;min-height:275px}
+#seqImage .seq-picture{display:block;width:100%;max-height:680px;object-fit:contain;cursor:zoom-in}
+.detail-mode #seqImage{min-height:460px}
+.detail-mode #seqImage .seq-picture{max-height:calc(100vh - 260px);min-height:200px}
+#seqImage .patch-figure-caption{padding:4px 10px;line-height:1.5}
+@media(max-width:850px){.seq-browser-toolbar{grid-template-columns:1fr}}
+
+/* V11: species-first navigation: species picker → three module cards → data viewer */
+body.landing-mode #stats,body.module-mode #stats,body.detail-mode #stats,
+body.landing-mode .notice,body.module-mode .notice,body.detail-mode .notice{display:none!important}
+body.landing-mode .layout,body.module-mode .layout{display:none!important}
+body.landing-mode #detailNav,body.module-mode #detailNav{display:none!important}
+.module-only,.module-picker{display:none}
+body.module-mode .module-only{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 18px}
+body.module-mode .module-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 32px}
+body.module-mode .species,body.detail-mode .species{grid-template-columns:minmax(0,650px);justify-content:start;margin:22px 0 0}
+body.module-mode .species button:not(.active),body.detail-mode .species button:not(.active){display:none!important}
+body.landing-mode .species{margin-top:30px;margin-bottom:24px}
+body.landing-mode main{padding-top:38px;min-height:calc(100vh - 142px)}
+body.landing-mode .species button{min-height:194px}
+body.landing-mode .species-figure{height:144px}
+body.landing-mode .species button:hover{border-color:#2f86a9;background:#eff7fc}
+body.detail-mode #detailNav{display:flex!important;align-items:center;flex-wrap:wrap;gap:12px}
+body.detail-mode .layout{display:grid;grid-template-columns:1fr}
+body.detail-mode .layout>.panel{grid-column:1/-1}
+body.detail-mode .layout>.panel:not(.selected){display:none}
+body.detail-mode .layout>.panel.selected{display:block}
+body.detail-mode .layout>.panel.selected .open-detail{display:none}
+body.detail-mode .layout>.panel.selected h2{cursor:default}
+body.detail-mode .layout>.panel.selected h2:hover{color:#18283b}
+.module-card{appearance:none;display:flex;flex-direction:column;min-height:280px;align-items:stretch;text-align:left;gap:10px;border:1px solid #d5e2ec;background:#fff;border-radius:15px;padding:22px;cursor:pointer;box-shadow:0 7px 24px rgba(27,68,91,.045);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.module-card:hover,.module-card:focus-visible{transform:translateY(-3px);border-color:#70a6c1;box-shadow:0 14px 30px rgba(27,68,91,.12);outline:0}
+.module-card-top{display:flex;justify-content:space-between;align-items:center}
+.module-number{font-size:10px;letter-spacing:1.5px;color:#507b93;font-weight:800}
+.module-arrow{color:#3c83a6;font-size:22px;line-height:1}
+.module-art{width:100%;height:96px;border-radius:11px;background:#f1f7fa;display:flex;align-items:center;justify-content:center}
+.module-art svg{height:86px;width:min(95%,220px)}
+.module-art-patch{background:#f3f7fa}.module-art-multi{background:#f5f6fa}
+.module-card strong{font-size:18px;line-height:1.3;color:#18344e;margin-top:4px}
+.module-description{font-size:13px;color:#5f7386;line-height:1.55}
+.module-format{align-self:flex-start;margin-top:auto;padding:6px 10px;font-size:11px;color:#2a6886;border:1px solid #cfe0eb;background:#f5fafd;border-radius:999px;font-weight:650}
+.back-subtle{background:#fff;border-color:#d8e3ed;color:#53758a}
+@media(max-width:1050px){body.module-mode .module-picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){body.landing-mode .species{grid-template-columns:1fr}body.module-mode .species,body.detail-mode .species{grid-template-columns:1fr}}
+@media(max-width:680px){body.module-mode .module-picker{grid-template-columns:1fr}.module-card{min-height:240px}body.landing-mode .species button{min-height:160px}}
+</style></head><body><header><div><strong>PFC Cell Atlas</strong><small>Cross-species prefrontal cortex · Multimodal neuroscience</small></div><span>TRANSCRIPTOMICS / ELECTROPHYSIOLOGY / CONNECTIVITY</span></header><main><div class="eyebrow">MULTIMODAL CELL ATLAS</div><h1 id="pageTitle">Explore the prefrontal cortex</h1><p id="pageSubtitle">Choose a species to enter its PFC data atlas.</p><div class="species" id="species"></div><div class="notice">FIGURE LIBRARY · scRNA-seq and Patch load your PNG figures; Multi-patch previews your Slice PDF reports. Configure local folders or authorize them in the browser.</div><div class="stats" id="stats" style="margin-top:16px"></div>
+<div class="module-only module-nav"><button class="back" onclick="go('landing')">← 重新选择物种 / Change species</button><span class="muted" id="moduleCrumb"></span></div>
+<section class="module-picker" id="modulePicker" aria-label="Choose a data module">
+  <button type="button" class="module-card" onclick="go('seq')" aria-label="Open scRNA-seq image library">
+    <span class="module-card-top"><span class="module-number">01 / TRANSCRIPTOMICS</span><span class="module-arrow">↗</span></span>
+    <span class="module-art module-art-seq" aria-hidden="true"><svg viewBox="0 0 180 86" fill="none"><path d="M18 71H163M18 71V11" stroke="#9fb3c4" stroke-width="1.5"/> <g fill="#438db0"><circle cx="41" cy="27" r="4"/><circle cx="52" cy="34" r="4"/><circle cx="62" cy="23" r="4"/><circle cx="58" cy="42" r="4"/><circle cx="74" cy="34" r="4"/><circle cx="43" cy="43" r="4"/></g><g fill="#c8a35e"><circle cx="115" cy="25" r="4"/><circle cx="129" cy="29" r="4"/><circle cx="120" cy="40" r="4"/><circle cx="140" cy="41" r="4"/><circle cx="107" cy="43" r="4"/></g><g fill="#7d9f90"><circle cx="90" cy="62" r="4"/><circle cx="102" cy="54" r="4"/><circle cx="111" cy="63" r="4"/><circle cx="125" cy="59" r="4"/></g></svg></span>
+    <strong>Single-cell RNA sequencing</strong><span class="module-description">Browse scRNA-seq figures by PNG filename.</span><span class="module-format">PNG figure library</span>
+  </button>
+  <button type="button" class="module-card" onclick="go('patch')" aria-label="Open Patch clamp figure library">
+    <span class="module-card-top"><span class="module-number">02 / PATCH CLAMP</span><span class="module-arrow">↗</span></span>
+    <span class="module-art module-art-patch" aria-hidden="true"><svg viewBox="0 0 180 86" fill="none"><path d="M12 63H168M12 32H168" stroke="#c3d0da" stroke-width="1" stroke-dasharray="3 5"/><path d="M12 51L28 51L34 50L37 52L43 51L50 52L58 47L61 14L64 64L70 51L77 49L86 51L91 50L96 16L99 64L105 50L113 51L121 49L129 50L137 51L143 50L154 52L168 51" stroke="#438db0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 77H47V71H132V77H165" stroke="#7895aa" stroke-width="1.6"/></svg></span>
+    <strong>Whole-cell patch clamp</strong><span class="module-description">Choose a recording date, then a cell figure.</span><span class="module-format">Date → PNG images</span>
+  </button>
+  <button type="button" class="module-card" onclick="go('multi')" aria-label="Open Multi-patch connectivity PDFs">
+    <span class="module-card-top"><span class="module-number">03 / MULTI-PATCH</span><span class="module-arrow">↗</span></span>
+    <span class="module-art module-art-multi" aria-hidden="true"><svg viewBox="0 0 180 86" fill="none"><path d="M50 22L89 14L129 32L112 66L61 65L50 22M89 14L112 66M50 22L129 32M61 65L129 32" stroke="#88a9b8" stroke-width="1.6"/><g fill="#f5fafc" stroke="#4d91ad" stroke-width="2.3"><circle cx="50" cy="22" r="8"/><circle cx="89" cy="14" r="8"/><circle cx="129" cy="32" r="8"/><circle cx="112" cy="66" r="8"/><circle cx="61" cy="65" r="8"/></g><path d="M121 38L128 32L119 30" stroke="#4d91ad" stroke-width="2" fill="none"/></svg></span>
+    <strong>Multi-patch connectivity</strong><span class="module-description">Choose a recording date and Slice to view PDF.</span><span class="module-format">Date → Slice PDF</span>
+  </button>
+</section>
+<div class="detail-only" id="detailNav" style="margin:18px 0"><button class="back" onclick="go('modules')">← 返回数据模块 / Back to datasets</button><button class="back back-subtle" onclick="go('landing')">重新选择物种</button><span class="muted" id="crumb"></span></div><div class="layout"><section class="panel" id="seqPanel"><div class="eyebrow">01 / TRANSCRIPTOMICS</div><button class="open-detail" onclick="go('seq')">Explore →</button><h2 onclick="go('seq')">Single-cell RNA sequencing</h2><p>Experimental PNG figures · select an image file to preview.</p><div class="detail-only"><div class="patch-browser-toolbar seq-browser-toolbar"><label>Folder / 一级文件夹<select id="seqFolder" aria-label="scRNA-seq folder"><option value="">正在读取...</option></select></label><label>PNG figure / 图片文件<select id="seqFile" aria-label="scRNA-seq PNG image file"><option value="">等待 PNG 文件</option></select></label><div class="patch-browser-actions"><button type="button" id="chooseSeqFolder" onclick="chooseSeqDirectory()">选择 scRNA-seq 文件夹</button><button type="button" id="rescanSeq" onclick="rescanSeqDirectory()">重新扫描</button></div></div><div id="seqStatus" class="patch-status" role="status" aria-live="polite">进入 scRNA-seq 后将尝试读取 PNG 图片文件夹。</div><input id="seqFolderInput" type="file" webkitdirectory directory multiple hidden accept="image/png,.png"></div><div id="seqImage" class="image-slot"></div></section><section class="panel"><div class="eyebrow">02 / WHOLE-CELL PATCH CLAMP</div><button class="open-detail" onclick="go('patch')">Explore →</button><h2 onclick="go('patch')">Intrinsic electrophysiology</h2><p>Experimental PNG figures · select a recording folder and image file.</p><div class="detail-only"><div class="patch-browser-toolbar"><label>Recording folder / 实验日期<select id="patchDate" aria-label="Recording folder"><option value="">正在读取...</option></select></label><label>PNG figure / 细胞图片<select id="cell" aria-label="PNG image file"><option value="">请先选择实验文件夹</option></select></label><div class="patch-browser-actions"><button type="button" id="choosePatchFolder" onclick="choosePatchDirectory()">选择 Ephysio 文件夹</button><button type="button" id="rescanPatch" onclick="rescanPatchDirectory()">重新扫描</button></div></div><div id="patchStatus" class="patch-status" role="status" aria-live="polite">进入 Patch 后将尝试读取本地实验文件夹。</div><input id="patchFolderInput" type="file" webkitdirectory directory multiple hidden accept="image/png,.png"></div><div id="patch" class="image-slot"></div><div id="metrics" hidden></div></section><section class="panel full"><div class="eyebrow">03 / MULTI-PATCH RECORDING</div><button class="open-detail" onclick="go('multi')">Explore →</button><h2 onclick="go('multi')">Local synaptic connectivity</h2><p>Experimental connectivity reports · select a recording date and Slice PDF to preview.</p><div class="detail-only"><div class="patch-browser-toolbar"><label>Recording folder / 实验日期<select id="multiDate" aria-label="Multi-patch recording folder"><option value="">正在读取...</option></select></label><label>Slice / PDF 文件<select id="slice" aria-label="Multi-patch PDF slice"><option value="">请先选择实验文件夹</option></select></label><div class="patch-browser-actions"><button type="button" id="chooseMultiFolder" onclick="chooseMultiDirectory()">选择 Multi-patch 文件夹</button><button type="button" id="rescanMulti" onclick="rescanMultiDirectory()">重新扫描</button></div></div><div id="multiStatus" class="patch-status" role="status" aria-live="polite">进入 Multi-patch 后将尝试读取实验目录。</div><div id="sessionInfo" class="muted" style="margin-bottom:12px"></div><input id="multiFolderInput" type="file" webkitdirectory directory multiple hidden accept="application/pdf,.pdf"></div><div id="net" class="image-slot"></div><div id="netControls" hidden></div><div id="netInfo" hidden></div><table id="edges" hidden></table></section></div></main><footer>PFC Cell Atlas · Interactive research prototype · User-supplied experimental figures</footer><div class="tooltip" id="tip"></div><script src="./manifest.js"></script>
+<script>
+// Species metadata only. Figures are never synthesized by this page.
+const DATA={macaque:{name:'Macaque',latin:'Macaca · monkey',cn:'猴'},mouse:{name:'Mouse',latin:'Mus musculus',cn:'小鼠'}};
+let species='macaque';
+const $=id=>document.getElementById(id);
+function hideTip(){const tip=$('tip');if(tip)tip.style.display='none'}
+
+/* V7 Patch figures: trusted local server for zero-click directory enumeration;
+ * user-authorized directory picker fallback for a standalone HTML page. */
+const patchNaturalSort=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+const patchLibraries={
+  macaque:{mode:'unset',root:'',folders:[],files:[],browserGroups:null,folder:'',file:'',message:''},
+  mouse:{mode:'unset',root:'',folders:[],files:[],browserGroups:null,folder:'',file:'',message:''}
+};
+let patchLoadGeneration=0;
+let currentPatchObjectUrl=null;
+function activePatchLibrary(){return patchLibraries[species]}
+function patchStatus(message,tone=''){let target=$('patchStatus');if(!target)return;target.className='patch-status '+tone;target.textContent=message}
+function patchSetOptions(id,items,placeholder){const el=$(id);el.replaceChildren();if(items.length===0){let opt=new Option(placeholder,'');el.add(opt);el.disabled=true;return}el.disabled=false;for(const obj of items){el.add(new Option(obj.label,obj.value))}}
+function patchHumanCount(n){return n+' '+(n===1?'PNG image':'PNG images')}
+function patchPlaceholder(title,description){const box=$('patch');box.replaceChildren();const head=document.createElement('strong');head.textContent=title;const sub=document.createElement('div');sub.className='patch-figure-caption';sub.textContent=description;box.append(head,sub)}
+function renderPatchSelection(){
+  if(!$('patch'))return;
+  const library=activePatchLibrary();
+  const file=library.files.find(f=>f.name===library.file);
+  if(!file){patchPlaceholder('尚未选择实验图片','进入 Patch 详情后将自动读取实验文件夹，或点击“选择 Ephysio 文件夹”手动授权。');return}
+  let url;
+  if(library.mode==='inline'){
+    url=file.url;
+  }else if(library.mode==='server'){
+    url='/api/patch/image?'+new URLSearchParams({species,folder:library.folder,file:file.name}).toString();
+  }else if(library.mode==='browser' && file.blob){
+    if(currentPatchObjectUrl){URL.revokeObjectURL(currentPatchObjectUrl);currentPatchObjectUrl=null}
+    url=currentPatchObjectUrl=URL.createObjectURL(file.blob);
+  }else{patchPlaceholder('无法显示文件','没有找到该 PNG 图像的数据。');return}
+  const box=$('patch');box.replaceChildren();
+  const img=document.createElement('img');img.className='patch-picture';img.alt=library.folder+' / '+file.name;img.src=url;
+  const cap=document.createElement('div');cap.className='patch-figure-caption';cap.textContent=library.folder+' / '+file.name;
+  const open=document.createElement('button');open.className='patch-open';open.textContent='放大查看图片';open.onclick=()=>window.open(img.src,'_blank','noopener');
+  img.onclick=()=>window.open(img.src,'_blank','noopener');
+  img.onerror=()=>patchPlaceholder('图片加载失败','请检查该文件是否是有效的 PNG 图像。');
+  box.append(img,cap,open);
+}
+function renderPatchFolders(){
+  const lib=activePatchLibrary();
+  patchSetOptions('patchDate',lib.folders.map(d=>({value:d.name,label:d.name+'  ('+d.count+' PNG)'})),'未找到实验文件夹');
+  if(lib.folders.length){let selected=lib.folders.find(d=>d.name===lib.folder);lib.folder=selected?selected.name:lib.folders[0].name;$('patchDate').value=lib.folder}else{lib.folder='';lib.file='';lib.files=[];patchSetOptions('cell',[],'没有 PNG 图片');renderPatchSelection()}
+}
+function renderPatchFiles(){
+  const lib=activePatchLibrary();
+  patchSetOptions('cell',lib.files.map(f=>({value:f.name,label:f.name})),'该文件夹没有 PNG 文件');
+  if(lib.files.length){if(!lib.files.some(f=>f.name===lib.file))lib.file=lib.files[0].name;$('cell').value=lib.file}else{lib.file=''}
+  const total=lib.folders.reduce((n,d)=>n+d.count,0);
+  let msg=((lib.mode==='server'||lib.mode==='inline')?'已自动读取':'已授权读取')+' '+lib.folders.length+' 个实验文件夹，共 '+total+' 张 PNG。';
+  msg+=lib.folder?' 当前：'+lib.folder+'，'+patchHumanCount(lib.files.length)+'。':'';
+  if(lib.mode==='server')msg+=' 数据目录：'+lib.root;
+  patchStatus(msg,'good');renderPatchSelection()
+}
+async function initializePatchBrowser(force=false){
+  const lib=activePatchLibrary(),targetSpecies=species;
+  const generation=++patchLoadGeneration;
+  if(lib.mode==='browser'&&!force){renderPatchFolders();onPatchFolderChanged();return}
+  if(lib.mode==='inline'&&lib.folders.length){renderPatchFolders();onPatchFolderChanged();return}
+  if(lib.mode!=='inline'&&window.PFC_DATA&&window.PFC_DATA.patch){
+    const node=window.PFC_DATA.patch[targetSpecies];
+    if(node){
+      lib.mode='inline';lib.root=node.root||'内嵌数据';lib._inlineFolders={};
+      lib.folders=(node.folders||[]).map(d=>{const fs=(d.files||[]).map(f=>({name:f.name,url:f.url}));lib._inlineFolders[d.name]=fs;return{name:d.name,count:fs.length}});
+      renderPatchFolders();
+      if(lib.folder&&lib._inlineFolders[lib.folder]){lib.files=lib._inlineFolders[lib.folder];lib.file=lib.files.length?lib.files[0].name:'';renderPatchFiles()}
+      else patchStatus('内嵌数据中没有可用的实验文件夹。','warning');
+      return;
+    }
+  }
+  if(location.protocol!=='http:'&&location.protocol!=='https:'){
+    patchSetOptions('patchDate',[],'请先授权文件夹');patchSetOptions('cell',[],'等待 PNG 文件');
+    patchStatus('直接双击 HTML 无权自动扫描 G 盘。请点击“选择 Ephysio 文件夹”，或使用压缩包中的“启动网页.bat”实现自动读取。','warning');renderPatchSelection();return
+  }
+  patchStatus('正在自动扫描 '+(targetSpecies==='macaque'?'猴':'小鼠')+' 的实验目录...');
+  try{
+    const response=await fetch('/api/patch/folders?'+new URLSearchParams({species:targetSpecies}),{cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||'文件夹读取失败');
+    if(generation!==patchLoadGeneration||species!==targetSpecies)return;
+    lib.mode='server';lib.root=data.root||'';lib.folders=data.folders||[];lib.files=[];lib.browserGroups=null;
+    renderPatchFolders();
+    if(lib.folder)await loadServerPatchFiles(targetSpecies,generation);
+    else patchStatus('已连接 '+lib.root+'，但没有发现含 PNG 的实验子文件夹。','warning');
+  }catch(err){
+    if(generation!==patchLoadGeneration||species!==targetSpecies)return;
+    lib.mode='unset';lib.folders=[];lib.files=[];
+    patchSetOptions('patchDate',[],'无法自动读取');patchSetOptions('cell',[],'尚无图片');
+    patchStatus('自动读取不可用：'+err.message+'。请检查本地服务与根路径，或点击“选择 Ephysio 文件夹”。','warning');
+    renderPatchSelection();
+  }
+}
+async function loadServerPatchFiles(targetSpecies,generation){
+  const lib=patchLibraries[targetSpecies];if(!lib.folder)return;
+  const targetFolder=lib.folder;
+  patchStatus('正在读取 '+targetFolder+' 的 PNG 文件...');
+  try{
+    const response=await fetch('/api/patch/files?'+new URLSearchParams({species:targetSpecies,folder:targetFolder}),{cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||'文件扫描失败');
+    if(generation!==patchLoadGeneration||species!==targetSpecies||lib.folder!==targetFolder)return;
+    lib.files=(data.files||[]).map(f=>({name:f.name}));renderPatchFiles()
+  }catch(err){
+    if(generation!==patchLoadGeneration||species!==targetSpecies)return;
+    lib.files=[];patchSetOptions('cell',[],'无法读取 PNG');
+    patchStatus('读取 '+targetFolder+' 失败：'+err.message,'warning');renderPatchSelection()
+  }
+}
+async function onPatchFolderChanged(){
+  const lib=activePatchLibrary();lib.folder=$('patchDate').value;lib.file='';lib.files=[];
+  if(!lib.folder){renderPatchSelection();return}
+  if(lib.mode==='inline'){lib.files=(lib._inlineFolders[lib.folder]||[]);renderPatchFiles()}
+  else if(lib.mode==='server'){const generation=++patchLoadGeneration;await loadServerPatchFiles(species,generation)}
+  else if(lib.mode==='browser'){lib.files=(lib.browserGroups.get(lib.folder)||[]);renderPatchFiles()}
+}
+function onPatchImageChanged(){let lib=activePatchLibrary();lib.file=$('cell').value;renderPatchSelection()}
+function choosePatchDirectory(){const picker=$('patchFolderInput');picker.value='';picker.click()}
+function onPatchDirectoryChosen(event){
+  let files=Array.from(event.target.files||[]).filter(f=>/\.png$/i.test(f.name));
+  if(!files.length){patchStatus('所选文件夹中没有发现 PNG 图片。请检查选择的是否是 Ephysio 根目录。','warning');return}
+  const allPaths=files.map(f=>(f.webkitRelativePath||f.name).split('/').filter(Boolean));
+  // Selecting Ephysio gives Ephysio / DATE / file.png; selecting a single date gives DATE / file.png.
+  const hasDateSubdirs=allPaths.some(parts=>parts.length>=3);
+  const grouped=new Map();
+  files.forEach((file,i)=>{
+    const parts=allPaths[i],folder=(hasDateSubdirs?(parts[1]||parts[0]):parts[0]);
+    const name=hasDateSubdirs?parts.slice(2).join('/'):parts.slice(1).join('/');
+    if(!name)return;
+    if(!grouped.has(folder))grouped.set(folder,[]);
+    grouped.get(folder).push({name,blob:file});
+  });
+  for(const group of grouped.values())group.sort((a,b)=>patchNaturalSort.compare(a.name,b.name));
+  const lib=activePatchLibrary();++patchLoadGeneration;
+  lib.mode='browser';lib.root=(allPaths[0]||[])[0]||'Selected folder';lib.browserGroups=grouped;
+  lib.folders=[...grouped.entries()].map(([name,files])=>({name,count:files.length})).sort((a,b)=>patchNaturalSort.compare(a.name,b.name));
+  lib.folder='';lib.file='';lib.files=[];
+  renderPatchFolders();onPatchFolderChanged()
+}
+function rescanPatchDirectory(){
+  const lib=activePatchLibrary();
+  if(lib.mode==='browser'){patchStatus('浏览器授权的文件列表是快照。重新选择 Ephysio 文件夹可读取新增加的 PNG。','warning');choosePatchDirectory()}
+  else initializePatchBrowser(true)
+}
+
+
+/* V10 scRNA-seq experimental PNG library; a single chosen folder per species.
+   Supports files directly inside the folder and in nested folders.
+   Server mode needs PFC_MONKEY_SCRNA / PFC_MOUSE_SCRNA configured.
+   Standalone mode uses user-authorized webkitdirectory input. */
+const seqLibraries={
+  macaque:{mode:'unset',root:'',folders:[],files:[],folder:'',file:'',browserGroups:null,_inlineFolders:{},message:''},
+  mouse:{mode:'unset',root:'',folders:[],files:[],folder:'',file:'',browserGroups:null,_inlineFolders:{},message:''}
+};
+let seqGeneration=0,seqObjectUrl=null;
+const seqActive=()=>seqLibraries[species];
+function seqStatus(message,tone=''){
+ const el=$('seqStatus');if(!el)return;el.className='patch-status '+tone;el.textContent=message;
+}
+function seqPlaceholder(title,detail){
+ const box=$('seqImage');box.replaceChildren();
+ const h=document.createElement('strong');h.textContent=title;
+ const p=document.createElement('div');p.className='patch-figure-caption';p.textContent=detail;
+ box.append(h,p);
+}
+function seqRevokeObjectUrl(){if(seqObjectUrl){URL.revokeObjectURL(seqObjectUrl);seqObjectUrl=null}}
+function seqImageLabel(file,items){
+ // Show the original PNG name, adding its subfolder only when duplicate names exist.
+ const base=file.name.split('/').pop();
+ return items.filter(f=>f.name.split('/').pop()===base).length>1?file.name:base;
+}
+function renderSeqSelection(){
+ const lib=seqActive(),file=lib.files.find(f=>f.name===lib.file),box=$('seqImage');if(!box)return;
+ seqRevokeObjectUrl();
+ if(!file){seqPlaceholder('尚未选择 scRNA-seq 图片','进入详情页后自动读取已配置的 PNG 文件夹，或点击“选择 scRNA-seq 文件夹”手动授权。');return}
+ let url='';
+ if(lib.mode==='inline')url=file.url;else if(lib.mode==='server')url='/api/seq/image?'+new URLSearchParams({species,folder:lib.folder,file:file.name}).toString();
+ else if(lib.mode==='browser'&&file.blob){url=URL.createObjectURL(file.blob);seqObjectUrl=url}
+ else{seqPlaceholder('图片暂不可用','未能读取 PNG 文件。');return}
+ box.replaceChildren();
+ const img=document.createElement('img');img.className='seq-picture';img.src=url;img.alt='scRNA-seq figure: '+file.name;img.loading='eager';
+ img.onerror=()=>seqPlaceholder('图片无法显示','请确认该文件是有效的 PNG 图像。');
+ const label=document.createElement('div');label.className='patch-figure-caption';label.textContent=(lib.folder?lib.folder+' / ':'')+file.name;
+ const open=document.createElement('button');open.type='button';open.className='patch-open';open.textContent='放大查看图片';
+ open.onclick=()=>window.open(url,'_blank','noopener');img.onclick=()=>window.open(url,'_blank','noopener');
+ box.append(img,label,open);
+}
+function renderSeqFolders(){
+ const lib=seqActive();
+ patchSetOptions('seqFolder',lib.folders.map(d=>({value:d.name,label:d.name+'  ('+d.count+' PNG)'})),'未找到一级文件夹');
+ if(lib.folders.length){let selected=lib.folders.find(d=>d.name===lib.folder);lib.folder=selected?selected.name:lib.folders[0].name;$('seqFolder').value=lib.folder}else{lib.folder='';lib.file='';lib.files=[];patchSetOptions('seqFile',[],'没有 PNG 图片');renderSeqSelection()}
+}
+function renderSeqFiles(){
+ const lib=seqActive();
+ patchSetOptions('seqFile',lib.files.map(f=>({value:f.name,label:seqImageLabel(f,lib.files)})),'此文件夹没有 PNG 文件');
+ if(lib.files.length){if(!lib.files.some(f=>f.name===lib.file))lib.file=lib.files[0].name;$('seqFile').value=lib.file}
+ else lib.file='';
+ const total=lib.folders.reduce((n,d)=>n+d.count,0);
+ const mode=(lib.mode==='server'||lib.mode==='inline')?'已自动读取':'已授权读取';
+ let msg=mode+' '+lib.folders.length+' 个一级文件夹，共 '+total+' 张 PNG 图片。';
+ msg+=lib.folder?' 当前：'+lib.folder+'，'+lib.files.length+' 张。':'';
+ if(lib.mode==='server')msg+=' 数据目录：'+lib.root;
+ seqStatus(msg,'good');
+ renderSeqSelection();
+ if(typeof renderStats==='function')renderStats();
+}
+function onSeqFolderChanged(){
+ const lib=seqActive();lib.folder=$('seqFolder').value;lib.file='';lib.files=[];
+ if(!lib.folder){patchSetOptions('seqFile',[],'等待 PNG 文件');renderSeqSelection();return}
+ if(lib.mode==='inline'){lib.files=(lib._inlineFolders[lib.folder]||[]);renderSeqFiles()}
+ else if(lib.mode==='server'){loadServerSeqFiles()}
+ else if(lib.mode==='browser'){lib.files=(lib.browserGroups.get(lib.folder)||[]);renderSeqFiles()}
+}
+function loadServerSeqFiles(){
+ const lib=seqActive(),targetSpecies=species,targetFolder=lib.folder;
+ if(!targetFolder)return;
+ const generation=++seqGeneration;
+ fetch('/api/seq/files?'+new URLSearchParams({species:targetSpecies,folder:targetFolder}),{cache:'no-store'})
+  .then(r=>r.json()).then(d=>{
+   if(generation!==seqGeneration||species!==targetSpecies||lib.folder!==targetFolder)return;
+   lib.files=(d.files||[]).map(f=>({name:f.name}));renderSeqFiles();
+  }).catch(()=>{if(generation!==seqGeneration||species!==targetSpecies)return;lib.files=[];patchSetOptions('seqFile',[],'无法读取 PNG');renderSeqSelection()});
+}
+async function initializeSeqBrowser(force=false){
+ const lib=seqActive(),chosenSpecies=species,generation=++seqGeneration;
+ if(lib.mode==='browser'&&!force){renderSeqFolders();onSeqFolderChanged();return}
+ if(lib.mode==='inline'&&lib.folders.length){renderSeqFolders();onSeqFolderChanged();return}
+ if(lib.mode!=='inline'&&window.PFC_DATA&&window.PFC_DATA.seq){
+  const node=window.PFC_DATA.seq[chosenSpecies];
+  if(node){
+   lib.mode='inline';lib.root=node.root||'内嵌数据';lib._inlineFolders={};lib.files=[];lib.file='';
+   if(node.folders){lib.folders=node.folders.map(d=>{const fs=(d.files||[]).map(f=>({name:f.name,url:f.url}));lib._inlineFolders[d.name]=fs;return{name:d.name,count:fs.length}})}
+   else{const fname=lib.root||'PNG';lib._inlineFolders[fname]=(node.files||[]).map(f=>({name:f.name,url:f.url}));lib.folders=[{name:fname,count:lib._inlineFolders[fname].length}]}
+   renderSeqFolders();
+   if(lib.folder&&lib._inlineFolders[lib.folder]){lib.files=lib._inlineFolders[lib.folder];lib.file=lib.files.length?lib.files[0].name:'';renderSeqFiles()}
+   else if(lib.folders.length){lib.folder=lib.folders[0].name;lib.files=lib._inlineFolders[lib.folder]||[];lib.file=lib.files.length?lib.files[0].name:'';renderSeqFiles()}
+   else{patchSetOptions('seqFile',[],'等待 PNG 文件');seqStatus('内嵌数据中没有可用的文件夹。','warning');renderSeqSelection()}
+   return;
+  }
+ }
+ if(!['http:','https:'].includes(location.protocol)){
+  patchSetOptions('seqFolder',[],'请先选择文件夹');patchSetOptions('seqFile',[],'等待 PNG 文件');
+  seqStatus('直接打开 HTML 不能自动访问硬盘。请点击“选择 scRNA-seq 文件夹”授权，或运行 ZIP 中的本地启动文件。','warning');renderSeqSelection();return;
+ }
+ seqStatus('正在扫描 '+(chosenSpecies==='macaque'?'猴':'小鼠')+' 的 scRNA-seq 文件夹...');
+ try{
+  const r=await fetch('/api/seq/folders?'+new URLSearchParams({species:chosenSpecies}),{cache:'no-store'});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'扫描失败');
+  if(generation!==seqGeneration||species!==chosenSpecies)return;
+  lib.mode='server';lib.root=d.root||'';lib.folders=d.folders||[];lib.files=[];lib.file='';
+  renderSeqFolders();
+  if(lib.folder)loadServerSeqFiles();
+  else{patchSetOptions('seqFile',[],'等待 PNG 文件');seqStatus('已连接 '+lib.root+'，但未发现含 PNG 的子文件夹。','warning');renderSeqSelection()}
+ }catch(err){
+  if(generation!==seqGeneration||species!==chosenSpecies)return;
+  lib.mode='unset';lib.root='';lib.folders=[];lib.files=[];lib.file='';
+  patchSetOptions('seqFolder',[],'无法自动读取');patchSetOptions('seqFile',[],'等待 PNG 文件');
+  seqStatus('自动读取不可用：'+err.message+'。请设置 scRNA-seq 根目录，或点击“选择 scRNA-seq 文件夹”。','warning');renderSeqSelection();
+ }
+}
+function chooseSeqDirectory(){const el=$('seqFolderInput');el.value='';el.click()}
+function onSeqDirectoryChosen(event){
+ const files=Array.from(event.target.files||[]).filter(f=>/\.(png|jpe?g)$/i.test(f.name));
+ if(!files.length){seqStatus('所选文件夹中没有发现 PNG 图片，请重新选择。','warning');return}
+ const lib=seqActive();++seqGeneration;seqRevokeObjectUrl();
+ const allPaths=files.map(f=>(f.webkitRelativePath||f.name).split('/').filter(Boolean));
+ const hasSubdirs=allPaths.some(p=>p.length>=3);
+ const grouped=new Map();
+ files.forEach((file,i)=>{
+  const parts=allPaths[i],folder=(hasSubdirs?(parts[1]||parts[0]):parts[0]);
+  const name=hasSubdirs?parts.slice(2).join('/'):parts.slice(1).join('/');
+  if(!name)return;
+  if(!grouped.has(folder))grouped.set(folder,[]);
+  grouped.get(folder).push({name,blob:file});
+ });
+ for(const g of grouped.values())g.sort((a,b)=>patchNaturalSort.compare(a.name,b.name));
+ lib.mode='browser';lib.root=(allPaths[0]||[])[0]||'已选择文件夹';lib.browserGroups=grouped;
+ lib.folders=[...grouped.entries()].map(([name,list])=>({name,count:list.length})).sort((a,b)=>patchNaturalSort.compare(a.name,b.name));
+ lib.folder='';lib.file='';lib.files=[];
+ renderSeqFolders();onSeqFolderChanged();
+}
+function onSeqImageChanged(){const lib=seqActive();lib.file=$('seqFile').value;renderSeqSelection()}
+function rescanSeqDirectory(){
+ if(seqActive().mode==='browser'){seqStatus('浏览器模式需重新选择文件夹以更新新增 PNG。','warning');chooseSeqDirectory()}
+ else initializeSeqBrowser(true);
+}
+
+/* V8 Multi-patch image library: select date folder -> slice, no cell selector.
+   Supported layouts:
+     MULTI_ROOT / DATE / Slice_A / figure1.png (+ more PNGs)
+     MULTI_ROOT / DATE / Slice_A.png   (a single image per slice)
+   For standalone HTML, the user selects MULTI_ROOT via folder picker.
+ */
+const multiLibraries={
+ macaque:{mode:'unset',root:'',folders:[],slices:[],files:[],browserGroups:null,folder:'',slice:'',kind:'',message:''},
+ mouse:{mode:'unset',root:'',folders:[],slices:[],files:[],browserGroups:null,folder:'',slice:'',kind:'',message:''}
+};
+let multiLoadGeneration=0, multiPdfObjectUrl=null;
+const multiActive=()=>multiLibraries[species];
+function multiStatus(message,tone=''){const node=$('multiStatus');if(!node)return;node.className='patch-status '+tone;node.textContent=message}
+function clearMultiObjectUrls(){if(multiPdfObjectUrl){URL.revokeObjectURL(multiPdfObjectUrl);multiPdfObjectUrl=null}}
+function multiPlaceholder(title,detail){
+ const box=$('net');box.classList.remove('has-gallery','has-pdf');box.replaceChildren();
+ const h=document.createElement('strong');h.textContent=title;
+ const p=document.createElement('div');p.className='multi-empty';p.textContent=detail;box.append(h,p)
+}
+function multiSliceLabel(filename){
+ const n=filename.match(/(?:^|[_\-])s(?:lice)?[_\- ]*0*(\d+)(?=\.|[_\-]|$)/i)||filename.match(/\d{8}s0*(\d+)\.pdf$/i);
+ return n?'Slice '+n[1]+' · '+filename:filename;
+}
+function renderMultiSelection(){
+ const lib=multiActive(),box=$('net');if(!box)return;
+ clearMultiObjectUrls();
+ const selected=lib.slices.find(s=>s.name===lib.slice);
+ if(!lib.folder||!selected||!lib.files.length){
+  multiPlaceholder('尚未选择 Slice PDF',lib.folder?'此日期没有可展示的 PDF，请选择其他实验日期。':'进入 Multi-patch 详情页后自动读取日期和 PDF；也可以点击“选择 Multi-patch 文件夹”手动授权。');return;
+ }
+ const file=lib.files[0];let url='';
+ if(lib.mode==='inline')url=file.url;else if(lib.mode==='server')url='/api/multi/pdf?'+new URLSearchParams({species,folder:lib.folder,slice:lib.slice}).toString();
+ else if(lib.mode==='browser'&&file.blob){url=URL.createObjectURL(file.blob);multiPdfObjectUrl=url}
+ else{multiPlaceholder('文件暂不可用','无法读取所选的 PDF。');return}
+ box.classList.remove('has-gallery');box.classList.add('has-pdf');box.replaceChildren();
+ const wrapper=document.createElement('div');wrapper.className='pdf-report';
+ const head=document.createElement('div');head.className='pdf-report-head';
+ const group=document.createElement('div');
+ const title=document.createElement('div');title.className='pdf-report-title';title.textContent=multiSliceLabel(lib.slice);
+ const meta=document.createElement('div');meta.className='pdf-report-meta';meta.textContent=lib.folder+' / '+lib.slice;
+ group.append(title,meta);
+ const link=document.createElement('a');link.className='pdf-report-link';link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='单独打开 PDF ↗';
+ head.append(group,link);
+ const viewer=document.createElement('iframe');viewer.className='pdf-report-frame';viewer.title='Multi-patch Slice PDF: '+lib.slice;viewer.src=url+'#toolbar=1&navpanes=0';
+ const tip=document.createElement('div');tip.className='pdf-report-meta';tip.textContent='浏览器内预览原始 PDF；如未显示，请点击“单独打开 PDF”。';
+ wrapper.append(head,viewer,tip);box.append(wrapper);
+}
+function multiShowStats(){
+ const lib=multiActive();let msg=((lib.mode==='server'||lib.mode==='inline')?'已自动读取':'已授权读取')+' '+lib.folders.length+' 个实验日期文件夹。';
+ if(lib.folder)msg+=' 当前 '+lib.folder+'：'+lib.slices.length+' 个 PDF（Slice）。';
+ if(lib.slice)msg+=' 已选 '+lib.slice+'。';
+ if(lib.mode==='server')msg+=' 数据目录：'+lib.root;
+ multiStatus(msg,'good');$('sessionInfo').textContent=lib.folder&&lib.slice?lib.folder+' / '+multiSliceLabel(lib.slice):'';renderMultiSelection()
+}
+function renderMultiFolders(){
+ const lib=multiActive();patchSetOptions('multiDate',lib.folders.map(d=>({value:d.name,label:d.name+' ('+d.count+' PDF)'})),'未找到实验日期文件夹');
+ if(lib.folders.length){if(!lib.folders.some(d=>d.name===lib.folder))lib.folder=lib.folders[0].name;$('multiDate').value=lib.folder}
+ else{lib.folder='';lib.slice='';lib.files=[];lib.slices=[];patchSetOptions('slice',[],'没有 PDF');renderMultiSelection()}
+}
+function renderMultiSlices(){
+ const lib=multiActive();patchSetOptions('slice',lib.slices.map(s=>({value:s.name,label:multiSliceLabel(s.name)})),'此日期没有 PDF');
+ if(lib.slices.length){
+  let s=lib.slices.find(s=>s.name===lib.slice)||lib.slices[0];lib.slice=s.name;lib.kind='pdf';$('slice').value=s.name;
+ }else{lib.slice='';lib.kind='';lib.files=[];$('sessionInfo').textContent='此日期下没有 PDF 文件';multiShowStats()}
+}
+async function initializeMultiBrowser(force=false){
+ const lib=multiActive(),targetSpecies=species,generation=++multiLoadGeneration;
+ if(lib.mode==='browser'&&!force){renderMultiFolders();await onMultiDateChanged();return}
+ if(lib.mode==='inline'&&lib.folders.length){renderMultiFolders();await onMultiDateChanged();return}
+ if(lib.mode!=='inline'&&window.PFC_DATA&&window.PFC_DATA.multi){
+  const node=window.PFC_DATA.multi[targetSpecies];
+  if(node){
+   lib.mode='inline';lib.root=node.root||'内嵌数据';lib._inlineFolders={};
+   lib.folders=(node.folders||[]).map(d=>{const fs=(d.files||[]).map(f=>({name:f.name,url:f.url}));lib._inlineFolders[d.name]=fs;return{name:d.name,count:fs.length}});
+   renderMultiFolders();
+   if(lib.folder)await onMultiDateChanged();else multiStatus('内嵌数据中没有实验日期文件夹。','warning');
+   return;
+  }
+ }
+ if(!['http:','https:'].includes(location.protocol)){
+  patchSetOptions('multiDate',[],'请先授权文件夹');patchSetOptions('slice',[],'等待 Slice PDF');
+  multiStatus('直接打开 HTML 无法自动扫描硬盘。请点击“选择 Multi-patch 文件夹”授权，或者运行本地服务。','warning');renderMultiSelection();return;
+ }
+ multiStatus('正在扫描 '+(targetSpecies==='macaque'?'猴':'小鼠')+' 的 Multi-patch PDF 目录...');
+ try{
+  const response=await fetch('/api/multi/folders?'+new URLSearchParams({species:targetSpecies}),{cache:'no-store'});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'实验目录扫描失败');
+  if(generation!==multiLoadGeneration||targetSpecies!==species)return;
+  lib.mode='server';lib.root=data.root||'';lib.folders=data.folders||[];lib.slices=[];lib.files=[];lib.browserGroups=null;
+  renderMultiFolders();if(lib.folder)await loadServerMultiSlices(targetSpecies,generation);
+  else multiStatus('未发现实验日期文件夹。请检查 Multi-patch 根目录。','warning');
+ }catch(err){
+  if(generation!==multiLoadGeneration||targetSpecies!==species)return;
+  lib.mode='unset';lib.folders=[];lib.slices=[];lib.files=[];lib.folder='';lib.slice='';
+  patchSetOptions('multiDate',[],'无法自动读取');patchSetOptions('slice',[],'等待 Slice');
+  multiStatus('自动读取不可用：'+err.message+'。请在服务端设置 Multi-patch 根目录，或点击“选择 Multi-patch 文件夹”。','warning');renderMultiSelection();
+ }
+}
+async function loadServerMultiSlices(targetSpecies,generation){
+ const lib=multiLibraries[targetSpecies],folder=lib.folder;if(!folder)return;
+ multiStatus('正在读取 '+folder+' 目录下的 PDF 文件...');
+ try{
+  const r=await fetch('/api/multi/slices?'+new URLSearchParams({species:targetSpecies,folder}),{cache:'no-store'});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'读取 PDF 失败');
+  if(targetSpecies!==species||generation!==multiLoadGeneration||lib.folder!==folder)return;
+  lib.slices=d.slices||[];renderMultiSlices();if(lib.slice)await loadServerMultiFiles(targetSpecies,generation);
+ }catch(err){
+  if(targetSpecies!==species||generation!==multiLoadGeneration)return;
+  lib.slices=[];lib.files=[];patchSetOptions('slice',[],'读取失败');multiStatus('PDF 列表读取失败：'+err.message,'warning');renderMultiSelection();
+ }
+}
+async function loadServerMultiFiles(targetSpecies,generation){
+ const lib=multiLibraries[targetSpecies],folder=lib.folder,slice=lib.slice;if(!folder||!slice)return;
+ multiStatus('正在预览 '+slice+'...');
+ try{
+  const r=await fetch('/api/multi/files?'+new URLSearchParams({species:targetSpecies,folder,slice}),{cache:'no-store'});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'PDF 读取失败');
+  if(targetSpecies!==species||generation!==multiLoadGeneration||lib.folder!==folder||lib.slice!==slice)return;
+  lib.files=(d.files||[]).map(f=>({name:f.name}));multiShowStats();
+ }catch(err){
+  if(targetSpecies!==species||generation!==multiLoadGeneration)return;
+  lib.files=[];multiStatus('PDF 读取失败：'+err.message,'warning');renderMultiSelection();
+ }
+}
+async function onMultiDateChanged(){
+ const lib=multiActive();lib.folder=$('multiDate').value;lib.slice='';lib.kind='';lib.slices=[];lib.files=[];const targetSpecies=species,generation=++multiLoadGeneration;
+ if(!lib.folder){renderMultiSelection();return}
+ if(lib.mode==='inline'){lib.slices=(lib._inlineFolders[lib.folder]||[]).map(s=>({name:s.name,kind:'pdf',count:1}));renderMultiSlices();if(lib.slice)await onMultiSliceChanged();else multiShowStats();return}
+ if(lib.mode==='server')await loadServerMultiSlices(targetSpecies,generation);
+ else if(lib.mode==='browser'){
+  lib.slices=(lib.browserGroups.get(lib.folder)||[]).map(s=>({name:s.name,kind:'pdf',count:1}));renderMultiSlices();if(lib.slice)await onMultiSliceChanged();
+ }
+}
+async function onMultiSliceChanged(){
+ const lib=multiActive();lib.slice=$('slice').value;lib.kind='pdf';lib.files=[];const generation=++multiLoadGeneration;
+ if(!lib.slice){renderMultiSelection();return}
+ if(lib.mode==='inline'){const item=(lib._inlineFolders[lib.folder]||[]).find(s=>s.name===lib.slice);lib.files=item?[{name:item.name,url:item.url}]:[];multiShowStats();return}
+ if(lib.mode==='server')await loadServerMultiFiles(species,generation);
+ else if(lib.mode==='browser'){
+  const item=(lib.browserGroups.get(lib.folder)||[]).find(s=>s.name===lib.slice);
+  lib.files=item?[{name:item.name,blob:item.blob}]:[];multiShowStats();
+ }
+}
+function chooseMultiDirectory(){const el=$('multiFolderInput');el.value='';el.click()}
+function onMultiDirectoryChosen(event){
+ const files=Array.from(event.target.files||[]).filter(f=>/\.pdf$/i.test(f.name));
+ if(!files.length){multiStatus('没有找到 PDF 文件。请选择包含实验日期子文件夹的 Multi-patch 根目录。','warning');return}
+ // Browser directory picker yields ROOT/DATE/file.pdf. Also support DATE/file.pdf.
+ const grouped=new Map();
+ for(const f of files){
+  const parts=(f.webkitRelativePath||f.name).split('/').filter(Boolean);
+  const rootIsDate=/^20\d{6}[a-z]*$/i.test(parts[0]||'');
+  const date=rootIsDate?parts[0]:parts[1];
+  const filename=rootIsDate?parts[1]:parts[2];
+  if(!date||!filename||parts.length!==(rootIsDate?2:3)||!/\.pdf$/i.test(filename))continue;
+  if(!grouped.has(date))grouped.set(date,[]);
+  grouped.get(date).push({name:filename,blob:f});
+ }
+ if(!grouped.size){multiStatus('没有识别到日期 / PDF 层级，请选择包含实验日期文件夹的根目录。','warning');return}
+ const lib=multiActive();++multiLoadGeneration;clearMultiObjectUrls();
+ lib.mode='browser';lib.root=(files[0].webkitRelativePath||'已选择文件夹').split('/')[0];
+ lib.browserGroups=new Map([...grouped.entries()].map(([date,list])=>[date,list.sort((a,b)=>patchNaturalSort.compare(a.name,b.name))]));
+ lib.folders=[...lib.browserGroups.entries()].map(([name,list])=>({name,count:list.length})).sort((a,b)=>patchNaturalSort.compare(a.name,b.name));
+ lib.folder='';lib.slice='';lib.kind='';lib.slices=[];lib.files=[];renderMultiFolders();onMultiDateChanged();
+}
+function rescanMultiDirectory(){if(multiActive().mode==='browser'){multiStatus('浏览器模式需要重新选择文件夹，才能更新 PDF 列表。','warning');chooseMultiDirectory()}else initializeMultiBrowser(true)}
+
+function switchSpecies(k){
+  if(!DATA[k])return;
+  species=k;
+  go('modules');
+}
+function renderStats(){
+  const seq=seqActive();
+  const stats=[['scRNA-seq PNG figures',seq.mode==='unset'?'—':seq.files.length],
+               ['Single-cell view','Image library'],
+               ['Patch folders',patchLibraries[species].folders.length||'—'],
+               ['Multi-patch folders',multiLibraries[species].folders.length||'—']];
+  $('stats').replaceChildren();
+  for(const [label,value] of stats){
+   const card=document.createElement('div');card.className='stat';
+   const title=document.createElement('span');title.className='muted';title.textContent=label;
+   const number=document.createElement('b');number.textContent=String(value);
+   card.append(title,number);$('stats').append(card);
+  }
+}
+function render(){
+ $('species').innerHTML=Object.entries(DATA).map(([k,v])=>`<button class="${view!=='landing'&&k===species?'active':''}" onclick="switchSpecies('${k}')" aria-label="Open ${v.name} PFC datasets" aria-pressed="${view!=='landing'&&k===species}"><div class="species-figure"><img src="${k === 'macaque' ? './images/monkey.png' : './images/mouse.png'}" alt="${v.name} image supplied by research team" onload="this.parentElement.classList.add('has-image')" onerror="this.parentElement.classList.remove('has-image')"><div class="species-empty"><span class="species-plus">+</span><span class="species-empty-label">${v.name} image</span><span class="species-empty-path">images/${k}/species.png</span></div></div><div class="species-copy"><div class="species-kicker">SPECIES / ${k==='macaque'?'NON-HUMAN PRIMATE':'RODENT'}</div><b>${v.name} · ${v.cn}</b><small>${v.latin}</small><div class="species-meta"><span>PFC atlas</span><span>scRNA-seq</span><span>patch / multi-patch</span></div></div><div class="species-side"><span class="tag">${view!=='landing'&&k===species?'Selected':'Explore'}</span><span class="species-arrow">${view!=='landing'&&k===species?'●':'→'}</span></div></button>`).join('');
+ renderStats();renderSeqSelection();renderPatchSelection();renderMultiSelection();
+}
+let view='landing';
+const panels=[...document.querySelectorAll('.layout .panel')];
+function setupSessions(){
+ if(view==='seq')initializeSeqBrowser();
+ else if(view==='patch')initializePatchBrowser();
+ else if(view==='multi')initializeMultiBrowser();
+}
+function updateCrumb(){
+ const moduleNames={seq:'Single-cell RNA sequencing',patch:'Whole-cell patch clamp',multi:'Multi-patch connectivity'};
+ $('crumb').textContent=DATA[species].name+' / '+(moduleNames[view]||'Datasets');
+ $('moduleCrumb').textContent=DATA[species].name+' / Data modules';
+ const title=$('pageTitle'),subtitle=$('pageSubtitle');
+ if(view==='landing'){
+   title.textContent='Explore the prefrontal cortex';
+   subtitle.textContent='Select Macaque or Mouse to explore its experimental data.';
+ }else if(view==='modules'){
+   title.textContent=DATA[species].name+' prefrontal cortex';
+   subtitle.textContent='Choose one of the three experimental data modules.';
+ }else{
+   title.textContent=DATA[species].name+' PFC cell atlas';
+   subtitle.textContent='Browse and inspect your research figures.';
+ }
+}
+function show(route){
+ const parts=String(route||'').replace(/^#/,'').split('/').filter(Boolean);
+ let target='landing';
+ if(DATA[parts[0]]){
+  species=parts[0];
+  target=['modules','seq','patch','multi'].includes(parts[1])?parts[1]:'modules';
+ }else if(['seq','patch','multi','modules'].includes(parts[0])){
+  // Compatibility with bookmarks created by older versions.
+  target=parts[0];
+ }
+ view=target;
+ document.body.classList.toggle('landing-mode',view==='landing');
+ document.body.classList.toggle('module-mode',view==='modules');
+ document.body.classList.toggle('detail-mode',['seq','patch','multi'].includes(view));
+ panels.forEach((p,i)=>p.classList.toggle('selected',['seq','patch','multi'][i]===view));
+ render();
+ updateCrumb();
+ setupSessions();
+ hideTip();
+ window.scrollTo(0,0);
+}
+function go(v){
+ const target=v==='landing'?'':species+'/'+(v==='home'?'modules':v);
+ if(location.hash.slice(1)===target)show(target);
+ else location.hash=target?('#'+target):'';
+}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('seqFolder').onchange=onSeqFolderChanged;
+$('seqFile').onchange=onSeqImageChanged;
+$('seqFolderInput').onchange=onSeqDirectoryChosen;
+$('patchDate').onchange=onPatchFolderChanged;
+$('cell').onchange=onPatchImageChanged;
+$('patchFolderInput').onchange=onPatchDirectoryChosen;
+$('multiDate').onchange=onMultiDateChanged;
+$('slice').onchange=onMultiSliceChanged;
+$('multiFolderInput').onchange=onMultiDirectoryChosen;
+show(location.hash.slice(1));
+</script></body></html>
